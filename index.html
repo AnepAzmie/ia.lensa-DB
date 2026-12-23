@@ -20,6 +20,7 @@
   const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
   const un64=s=>atob(s.replace(/-/g,'+').replace(/_/g,'/')),okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec$/.test(u);
   const MSG={forbidden:'Wrong or expired token.',locked_try_later:'Too many wrong tries. Wait 10 minutes.',network:'Cannot reach the server. Check your connection.',bad_response:'The URL does not look like the right API.',no_key:'App key missing. Contact support.'};
+  const out=()=>{put(LS,null);put(KS,null);if(HQ)put('hq_cache',null)};   // log keluar / token tak sah: data di peranti turut dibuang
   let c=null,mode='';
   /* Setiap kali app dimuat, animasi main penuh. App ditulis ke page serta-merta dan memuat data DI BAWAH animasi (shadow DOM, supaya gaya tak bercampur).
      Bila bola mendarat di titik "i": ia melompat ke tengah skrin lalu terbuka seperti lensa dan app kelihatan di dalamnya. */
@@ -46,12 +47,12 @@
       c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',h+w/2);c.setAttribute('stroke-width',w);
       if(h>0)g.style.clipPath=`path(evenodd,"M0 0H${W}V${H}H0Z M${x-h} ${y}a${h} ${h} 0 1 0 ${2*h} 0a${h} ${h} 0 1 0 ${-2*h} 0Z")`;
       o<1?requestAnimationFrame(f):end()})}
-  if(/[?&]logout=1/.test(location.search)){put(LS,null);history.replaceState(null,'',location.pathname)}
+  if(/[?&]logout=1/.test(location.search)){out();history.replaceState(null,'',location.pathname)}
   const raw=get(LS);if(raw){if(HQ){try{c=JSON.parse(raw)}catch(e){}}else c={url:API,token:raw}}
   try{const m=location.hash.match(/#setup=([A-Za-z0-9_\-=]+)/);
     if(m){const s=un64(m[1]),i=s.indexOf('|');
       if(!HQ)c={url:API,token:s};else if(okUrl(s.slice(0,i)))c={url:s.slice(0,i),token:s.slice(i+1)};
-      put(KS,null);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+      put(KS,null);if(HQ)put('hq_cache',null);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
   async function key(){
     let r;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
     try{r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',signal:ac.signal,
@@ -70,7 +71,7 @@
   function ask(note){mode='ask';go(false);$('m').textContent=note;$('u').hidden=!HQ;$('t').hidden=$('b').hidden=false;$('b').textContent='Connect';if(HQ&&c&&c.url)$('u').value=c.url}
   function retry(note){mode='retry';go(false);$('m').textContent=note;$('u').hidden=$('t').hidden=true;$('b').hidden=false;$('b').textContent='Retry'}
   async function boot(){
-    if(!c||!c.token){put(KS,null);return ask(HQ?'Connect to your HQ':'Enter your access token')}
+    if(!c||!c.token){out();return ask(HQ?'Connect to your HQ':'Enter your access token')}
     go(true);$('m').textContent='Loading';$('u').hidden=$('t').hidden=$('b').hidden=true;
     try{
       const enc=fetch('app.enc',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{throw {code:'network'}});enc.catch(()=>{});
@@ -79,7 +80,7 @@
       if(html===null){k=await key();html=await open(k,await enc);put(KS,k);put(LS,HQ?JSON.stringify(c):c.token)}
       show(html);
     }catch(e){
-      if(e.code==='forbidden'){put(LS,null);put(KS,null);return ask(MSG.forbidden)}
+      if(e.code==='forbidden'){out();return ask(MSG.forbidden)}
       if(e.code==='bad_response')return ask(MSG.bad_response);
       retry(MSG[e.code]||'Could not open the app.')}}
   document.querySelector('form').onsubmit=ev=>{ev.preventDefault();
