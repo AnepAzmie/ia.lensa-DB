@@ -25,14 +25,16 @@
   /* Setiap kali app dimuat, animasi main penuh. App ditulis ke page serta-merta dan memuat data DI BAWAH animasi (shadow DOM, supaya gaya tak bercampur).
      Bila bola mendarat di titik "i": ia melompat ke tengah skrin lalu terbuka seperti lensa dan app kelihatan di dalamnya. */
   function show(html){
-    const g=$('g'),css=document.querySelector('style').textContent,old=g.getAnimations?g.getAnimations({subtree:true}):[],at=old.length?Number(old[0].currentTime)||0:-1;
+    const g=$('g'),css=document.querySelector('style').textContent,old=g.getAnimations?g.getAnimations({subtree:true}):[],at=old.length?Number(old[0].currentTime)||0:-1,lg=g.querySelector('.lg'),r0=lg.getBoundingClientRect();
     // fon tak lagi menahan paparan: tiada kelip kosong antara animasi dan app
     html=html.replace(/<link rel="stylesheet" href="(https:\/\/fonts[^"]+)">/g,'<link rel="stylesheet" href="$1" media="print" onload="this.media=\'all\'">');
     document.open();document.write(html);document.close();
     if(at<0)return;                                            // reduced motion
     const host=document.createElement('div');host.id='ia-splash';host.style.cssText='position:fixed;inset:0;z-index:2147483647';
     const root=host.attachShadow({mode:'open'}),st=document.createElement('style');st.textContent=css;root.append(st,g);
-    const de=document.documentElement;de.style.overflow='hidden';de.append(host);   // PC: scrollbar app mengecilkan skrin dan logo beralih ke kiri; sorok sampai animasi habis
+    const de=document.documentElement;de.style.overflow='hidden';de.append(host);
+    const r1=lg.getBoundingClientRect();lg.style.transform=`translate(${r0.left-r1.left}px,${r0.top-r1.top}px)`;   // logo dikunci pada kedudukan asal, apa pun gaya app di bawah
+    // PC: scrollbar app mengecilkan skrin dan logo beralih ke kiri; sorok sampai animasi habis
     const end=()=>{host.remove();de.style.overflow=de.style.paddingRight=''},n=Math.ceil((at+50)/2000),an=g.getAnimations({subtree:true});
     an.forEach(a=>{a.effect.updateTiming({iterations:n});a.currentTime=at});
     setTimeout(end,n*2000-at+3000);                            // jaring keselamatan: jangan sekali-kali tutup app
