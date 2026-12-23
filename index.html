@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ia.lensa HQ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a0610">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="ia.lensa HQ">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="favicon-round.png"><link rel="manifest" href="manifest.webmanifest">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<style>html,body{margin:0;background:#12040b}#g{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 80% at 50% 0,#3a0b1c,#12040b);color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;text-align:center}#g form{width:min(360px,100%);display:flex;flex-direction:column;gap:12px}#g img{height:44px;align-self:center;margin-bottom:8px}#g input{padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:16px}#g button{padding:14px;border-radius:999px;border:0;background:#fff;color:#2a0a16;font-weight:700;font-size:16px}#m{font-size:15px;opacity:.85}</style>
+</head><body><div id="g"><form><img src="logo-ialensa.png" alt="ia.lensa"><div id="m" role="status">Loading</div>
+<input id="u" aria-label="Web app URL" placeholder="Web app URL (ends in /exec)" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
+<input id="t" aria-label="Access token" type="password" placeholder="Access token" autocomplete="off" hidden>
+<button id="b" hidden>Connect</button></form></div>
+<script>
+/* Public gate: the app itself is app.enc (AES-GCM). Its key is handed out by the private backend only after the access token is accepted. */
+(function(){
+  const HQ=true,API=null,LS=HQ?'hq_api':'ca_admin_token',KS=LS+'_k',$=i=>document.getElementById(i);
+  const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+  const un64=s=>atob(s.replace(/-/g,'+').replace(/_/g,'/')),okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec$/.test(u);
+  const MSG={forbidden:'Wrong or expired token.',locked_try_later:'Too many wrong tries. Wait 10 minutes.',network:'Cannot reach the server. Check your connection.',bad_response:'The URL does not look like the right API.',no_key:'App key missing. Contact support.'};
+  let c=null,mode='';
+  if(/[?&]logout=1/.test(location.search)){put(LS,null);history.replaceState(null,'',location.pathname)}
+  const raw=get(LS);if(raw){if(HQ){try{c=JSON.parse(raw)}catch(e){}}else c={url:API,token:raw}}
+  try{const m=location.hash.match(/#setup=([A-Za-z0-9_\-=]+)/);
+    if(m){const s=un64(m[1]),i=s.indexOf('|');
+      if(!HQ)c={url:API,token:s};else if(okUrl(s.slice(0,i)))c={url:s.slice(0,i),token:s.slice(i+1)};
+      put(KS,null);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+  async function key(){
+    let r;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
+    try{r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',signal:ac.signal,
+      body:JSON.stringify(HQ?{token:c.token,op:'sheetGet',args:{spreadsheetId:'1e15fEcCV4ZAK0GKRUMmG1aVTHXoKRTOyia9TJmRZwcQ',range:'appkey!A1'}}:{token:c.token,op:'get',args:{range:'A1:A'}})})}
+    catch(e){throw {code:'network'}}finally{clearTimeout(to)}
+    let o;try{o=await r.json()}catch(e){throw {code:'bad_response'}}
+    if(o.error)throw {code:o.error};
+    let k='';const v=o.result&&o.result.values||[];
+    if(HQ)k=v[0]&&v[0][0]||'';else for(const [x] of v){try{const j=JSON.parse(x);if(j&&j.id==='appkey')k=j.k}catch(e){}}
+    if(!k)throw {code:'no_key'};
+    return k}
+  async function open(k,buf){
+    const ck=await crypto.subtle.importKey('raw',Uint8Array.from(un64(k),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},ck,buf.slice(12)))}
+  function ask(note){mode='ask';$('m').textContent=note;$('u').hidden=!HQ;$('t').hidden=$('b').hidden=false;$('b').textContent='Connect';if(HQ&&c&&c.url)$('u').value=c.url}
+  function retry(note){mode='retry';$('m').textContent=note;$('u').hidden=$('t').hidden=true;$('b').hidden=false;$('b').textContent='Retry'}
+  async function boot(){
+    if(!c||!c.token){put(KS,null);return ask(HQ?'Connect to your HQ':'Enter your access token')}
+    $('m').textContent='Loading';$('u').hidden=$('t').hidden=$('b').hidden=true;
+    try{
+      const enc=fetch('app.enc',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{throw {code:'network'}});enc.catch(()=>{});
+      let k=get(KS),html=null;
+      if(k)try{html=await open(k,await enc)}catch(e){if(e.code)throw e}   // key was rotated: ask the backend again
+      if(html===null){k=await key();html=await open(k,await enc);put(KS,k);put(LS,HQ?JSON.stringify(c):c.token)}
+      document.open();document.write(html);document.close();
+    }catch(e){
+      if(e.code==='forbidden'){put(LS,null);put(KS,null);return ask(MSG.forbidden)}
+      if(e.code==='bad_response')return ask(MSG.bad_response);
+      retry(MSG[e.code]||'Could not open the app.')}}
+  document.querySelector('form').onsubmit=ev=>{ev.preventDefault();
+    if(mode==='ask'){const url=HQ?$('u').value.trim():API,token=$('t').value.trim();
+      if(HQ&&!okUrl(url)){$('m').textContent='Paste the full web app URL that ends in /exec.';return}
+      if(!token)return;c={url,token};put(KS,null)}
+    boot()};
+  boot();
+})();
+</script></body></html>
