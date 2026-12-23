@@ -21,8 +21,31 @@
   const un64=s=>atob(s.replace(/-/g,'+').replace(/_/g,'/')),okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec$/.test(u);
   const MSG={forbidden:'Wrong or expired token.',locked_try_later:'Too many wrong tries. Wait 10 minutes.',network:'Cannot reach the server. Check your connection.',bad_response:'The URL does not look like the right API.',no_key:'App key missing. Contact support.'};
   let c=null,mode='';
-  // Setiap kali app dimuat (tab dibuang, refresh), animasi main penuh dulu. Page mana selepas itu diputuskan oleh app (bawah 10 minit: page terakhir).
-  const cycle=()=>{const a=document.getAnimations()[0];return a&&new Promise(r=>setTimeout(r,2000-(Number(a.currentTime)||0)%2000))};
+  /* Setiap kali app dimuat, animasi main penuh. App ditulis ke page serta-merta dan memuat data DI BAWAH animasi (shadow DOM, supaya gaya tak bercampur).
+     Bila bola mendarat di titik "i": ia melompat ke tengah skrin lalu terbuka seperti lensa dan app kelihatan di dalamnya. */
+  function show(html){
+    const g=$('g'),css=document.querySelector('style').textContent,old=g.getAnimations?g.getAnimations({subtree:true}):[],at=old.length?Number(old[0].currentTime)||0:-1;
+    // fon tak lagi menahan paparan: tiada kelip kosong antara animasi dan app
+    html=html.replace(/<link rel="stylesheet" href="(https:\/\/fonts[^"]+)">/g,'<link rel="stylesheet" href="$1" media="print" onload="this.media=\'all\'">');
+    document.open();document.write(html);document.close();
+    if(at<0)return;                                            // reduced motion
+    const host=document.createElement('div');host.id='ia-splash';host.style.cssText='position:fixed;inset:0;z-index:2147483647';
+    const root=host.attachShadow({mode:'open'}),st=document.createElement('style');st.textContent=css;root.append(st,g);document.documentElement.append(host);
+    const end=()=>host.remove(),n=Math.ceil((at+50)/2000),an=g.getAnimations({subtree:true});
+    an.forEach(a=>{a.effect.updateTiming({iterations:n});a.currentTime=at});
+    setTimeout(end,n*2000-at+3000);                            // jaring keselamatan: jangan sekali-kali tutup app
+    Promise.all(an.map(a=>a.finished)).then(()=>lens(host,root,g,end)).catch(end)}
+  function lens(host,root,g,end){
+    const q=g.querySelector('.lg').getBoundingClientRect(),k=q.width/306,W=innerWidth,H=innerHeight,x0=q.left+19.5*k,y0=q.top+24*k,x1=W/2,y1=H*.4,R=Math.hypot(W/2,H*.6)+20;
+    const box=document.createElement('div');box.innerHTML='<svg style="position:fixed;inset:0;width:100%;height:100%"><defs><linearGradient id="c" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#8d8a92"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#b9b6bf"/></linearGradient></defs><circle fill="none" stroke="url(#c)"/></svg>';
+    const c=box.querySelector('circle');root.append(box);g.querySelector('.lg b').style.visibility='hidden';host.style.pointerEvents='none';
+    let t0=0;const ball=8*k,big=16;
+    requestAnimationFrame(function f(t){t0=t0||t;t-=t0;
+      const p=Math.min(t/320,1),e=1-(1-p)**3,o=Math.min(Math.max((t-320)/620,0),1),z=o<.5?4*o**3:1-(2-2*o)**3/2;
+      const x=x0+(x1-x0)*e,y=y0+(y1-y0)*e-Math.sin(Math.PI*p)*H*.06,h=R*z,w=o?big-12*z:ball+(big-ball)*e;
+      c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',h+w/2);c.setAttribute('stroke-width',w);
+      if(h>0)g.style.clipPath=`path(evenodd,"M0 0H${W}V${H}H0Z M${x-h} ${y}a${h} ${h} 0 1 0 ${2*h} 0a${h} ${h} 0 1 0 ${-2*h} 0Z")`;
+      o<1?requestAnimationFrame(f):end()})}
   if(/[?&]logout=1/.test(location.search)){put(LS,null);history.replaceState(null,'',location.pathname)}
   const raw=get(LS);if(raw){if(HQ){try{c=JSON.parse(raw)}catch(e){}}else c={url:API,token:raw}}
   try{const m=location.hash.match(/#setup=([A-Za-z0-9_\-=]+)/);
@@ -54,8 +77,7 @@
       let k=get(KS),html=null;
       if(k)try{html=await open(k,await enc)}catch(e){if(e.code)throw e}   // key was rotated: ask the backend again
       if(html===null){k=await key();html=await open(k,await enc);put(KS,k);put(LS,HQ?JSON.stringify(c):c.token)}
-      await cycle();
-      document.open();document.write(html);document.close();
+      show(html);
     }catch(e){
       if(e.code==='forbidden'){put(LS,null);put(KS,null);return ask(MSG.forbidden)}
       if(e.code==='bad_response')return ask(MSG.bad_response);
