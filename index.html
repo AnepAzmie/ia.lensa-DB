@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="favicon-round.png"><link rel="manifest" href="manifest.webmanifest">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <style>html,body{margin:0;background:#000}#g{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 80% at 50% 0,#3a0b1c,#12040b);color:#fff;font-family:Inter,-apple-system,system-ui,sans-serif;text-align:center}#g form{margin:0;width:min(360px,100%);display:flex;flex-direction:column;gap:12px}#g input{padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:16px}#g button{padding:14px;border-radius:999px;border:0;background:#fff;color:#2a0a16;font-weight:700;font-size:16px}#m{font-size:15px;opacity:.85}
-.lg{height:44px;width:auto;align-self:center;margin-bottom:8px}
+.lg{height:44px;width:auto;align-self:center;margin-bottom:8px}.q form{animation:q .3s .9s both}@keyframes q{from{opacity:0}}
 </style>
 </head><body><div id="g"><form><img class="lg" src="logo-ialensa.png" alt="ia.lensa"><div id="m" role="status">Loading</div>
 <input id="u" aria-label="Web app URL" placeholder="Web app URL (ends in /exec)" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
@@ -89,10 +89,12 @@ function iaIntro(P,wait){
   return {stop:end,app(w,o){o=o||{};heavy=!!o.heavy;if(o.state)state=o.state;pend=w;if(done)show()}};
 }
 
-  /* Intro main penuh setiap kali app dimuat dan menunggu app di sebaliknya. HQ (500KB) ditulis pada saat logo pegun supaya cahaya tak tersangkut;
+  /* Intro main penuh bila app dimuat (CA Admin: lihat quiet) dan menunggu app di sebaliknya. HQ (500KB) ditulis pada saat logo pegun supaya cahaya tak tersangkut;
      CA Admin ditulis serta-merta dan logo menunggu sehingga skrin memuat (#adm-ov) hilang. */
+  // CA Admin: animasi hanya selepas 10 minit tak aktif (ca_left ditulis oleh admin/shim.js). Senyap = latar sahaja, borang muncul jika lambat.
+  const quiet=!HQ&&Date.now()-Number(get('ca_left')||0)<6e5;
   let I=null;
-  const go=v=>{if(v){if(!I)I=iaIntro('',true)}else if(I){I.stop();I=null}};
+  const go=v=>{$('g').className=v&&quiet?'q':'';if(v){if(!I)I=quiet?{app(w){w()},stop(){}}:iaIntro('',true)}else if(I){I.stop();I=null}};
   function show(html){
     // fon tak lagi menahan paparan: tiada kelip kosong antara animasi dan app
     html=html.replace(/<link rel="stylesheet" href="(https:\/\/fonts[^"]+)">/g,'<link rel="stylesheet" href="$1" media="print" onload="this.media=\'all\'">');
