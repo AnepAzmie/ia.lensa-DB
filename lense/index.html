@@ -6,14 +6,14 @@
 <title>LENS-E Live</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="modulepreload" href="./main-PTPCNCLK.js"><link rel="modulepreload" href="./model-4VS53WXC.js"><link rel="modulepreload" href="./intro-sound-FEZSISRQ.js">
+<link rel="modulepreload" href="./main-POJCXJLZ.js"><link rel="modulepreload" href="./model-4VS53WXC.js"><link rel="modulepreload" href="./intro-sound-FEZSISRQ.js">
 <style>
 :root{--st:max(env(safe-area-inset-top,0px),var(--ht,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--hb,0px));--sl:max(env(safe-area-inset-left,0px),var(--hl,0px));--ink:#04060b;--glass:rgba(12,17,32,.72);--edge:rgba(255,255,255,.18);--txt:#eef1f8;--mut:#aeb8d0;--cyan:#5cf2ff;--yel:#f3be0b;--blue:#2e6bd9;color-scheme:dark}
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%}
 body{background:var(--ink);color:var(--txt);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #stage{position:fixed;inset:0;touch-action:none}
 #stage canvas{display:block;cursor:grab}#stage canvas:active{cursor:grabbing}
@@ -32,7 +32,7 @@ header{position:fixed;top:calc(14px + var(--st));left:18px;pointer-events:none}
 #show{position:fixed;left:50%;bottom:max(14px,var(--sb));transform:translateX(-50%);min-height:44px;padding:0 16px 0 12px;border:1px solid var(--edge);background:var(--glass)}
 #show[hidden]{display:none}
 #hide:hover,#show:hover{background:rgba(60,74,112,.7);color:var(--txt)}
-#hide svg,#show svg,#sound svg,#rack svg,#popx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hide svg,#show svg,#sound svg,#side svg,#rack svg,#popx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .grid{display:none;gap:6px;padding-bottom:8px}
 #acts{grid-template-columns:repeat(10,1fr)}#hands,#scenes{grid-template-columns:repeat(4,1fr)}#save{grid-template-columns:repeat(2,1fr)}
 [data-page=moves] #acts,[data-page=hands] #hands,[data-page=save] #save,[data-page=scene] #scenes,[data-page=faces] #strip{display:grid}
@@ -40,6 +40,10 @@ header{position:fixed;top:calc(14px + var(--st));left:18px;pointer-events:none}
 .grid button:hover{background:rgba(255,255,255,.16)}
 .grid button:disabled{opacity:.55}
 .grid button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#06222a}
+#bub{position:fixed;left:0;top:0;z-index:2;max-width:min(250px,calc(100vw - 24px));pointer-events:none;visibility:hidden}#bub.on{visibility:visible}.filming #bub{display:none}
+#bub span{display:block;padding:9px 14px 10px;border-radius:18px;background:#f4f6fb;color:#0a1120;font-size:15px;font-weight:600;line-height:1.3;text-align:center;text-wrap:balance;box-shadow:0 8px 26px rgba(0,0,0,.38);transform-origin:var(--tail,50%) 100%}#bub.on span{animation:pop .24s cubic-bezier(.2,1.3,.4,1)}
+#bub::after{content:"";position:absolute;left:var(--tail,50%);bottom:-6px;width:14px;height:14px;margin-left:-7px;border-radius:0 0 4px 0;background:#f4f6fb;transform:rotate(45deg)}#bub.beside::after{left:0;bottom:auto;top:calc(50% - 7px);border-radius:0 0 0 4px}#bub.beside span{transform-origin:0 50%}#bub.on::after{animation:tail .24s}@keyframes tail{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.7)}}
+@media(prefers-reduced-motion:reduce){#bub.on span,#bub.on::after{animation:none}}
 #rec[aria-pressed=true]{background:#ff5a4d;border-color:#ff5a4d;color:#2a0502}
 #scenes button{display:flex;align-items:center;justify-content:center;gap:8px}#scenes i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.5)}
 #rack{position:fixed;left:max(10px,var(--sl));top:calc((100dvh - var(--ph,240px) + 48px)/2);transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px;border:1px solid var(--edge);border-radius:18px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-height:calc(100dvh - var(--ph,240px) - 92px);overflow-y:auto;scrollbar-width:none;transition:opacity .25s,visibility 0s}
@@ -53,6 +57,9 @@ header{position:fixed;top:calc(14px + var(--st));left:18px;pointer-events:none}
 #pop[data-kind=tube],#pop[data-kind=sign]{left:calc(max(10px,var(--sl)) + 70px);bottom:calc(var(--ph,240px) + 24px)}
 #pop[data-kind=sound]{right:12px;top:calc(66px + var(--st));width:min(290px,calc(100vw - 24px))}
 #pop h2,#pop label{display:block;margin:0 34px 10px 0;font-size:15px;font-weight:600;line-height:1.3}
+#side{display:flex;align-items:center;gap:2px;padding-right:9px!important}#side svg{transition:transform .2s}#side[aria-expanded=true] svg{transform:rotate(180deg)}
+#pop[data-kind=view]{right:var(--vr,12px);top:calc(66px + var(--st));width:148px;padding:6px;border-radius:16px}#pop[data-kind=view] #popx{display:none}
+.sides button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:11px;background:transparent;font-size:15px;font-weight:600;text-align:left}.sides button:hover{background:rgba(255,255,255,.12)}.sides button[aria-pressed=true]{color:var(--cyan)}.sides svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}.sides [aria-pressed=true] svg{visibility:visible}
 #popx{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;color:var(--mut)}
 .sws{display:flex;flex-wrap:wrap;gap:8px}.sw{width:36px;height:36px;border:2px solid rgba(255,255,255,.28);border-radius:50%}.sw[aria-pressed=true]{outline:2px solid var(--cyan);outline-offset:2px}
 #words{width:100%;height:44px;margin-bottom:12px;padding:0 12px;border:1px solid var(--edge);border-radius:12px;background:rgba(0,0,0,.35)}
@@ -112,7 +119,7 @@ form button{height:46px;padding:0 20px;border:0;border-radius:12px;background:va
 <div id="stage" role="img" aria-label="LENS-E, a small white, blue and red robot, in its hangar"></div>
 <div id="vig"></div>
 <header><h1 aria-label="LENS-E"><svg class="logo" viewBox="-8.2 -1.0 589.9 119.0" aria-hidden="true"><path d="M137.4 0.0L83.4 0.0L82.4 0.0L72.4 0.0L56.2 13.0L44.4 59.9L68.4 59.9L70.1 53.5L100.3 53.5L116.8 34.5L74.8 34.5L78.7 19.0L120.9 19.0ZM172.4 0.0L149.4 0.0L134.4 59.9L157.4 59.9L163.7 34.9L174.0 59.9L220.4 59.9L235.4 0.0L212.4 0.0L199.2 53.1L177.4 0.0ZM-2.2 97.0L-2.4 98.0L-7.2 117.0L107.0 117.0L378.5 98.0L20.5 98.0L20.7 97.0L44.9 0.0L34.9 0.0L18.7 13.0ZM55.5 88.0L56.5 88.0L98.7 88.0L115.2 69.0L61.2 69.0L62.8 62.5L38.8 62.5L32.5 88.0ZM128.8 62.5L122.5 88.0L145.5 88.0L151.8 62.5ZM185.5 88.0L208.5 88.0L214.8 62.5L170.0 62.5L180.5 88.0ZM403.8 19.0L467.8 19.0L580.6 0.0L421.6 0.0L405.3 13.0ZM326.4 0.0L260.4 0.0L244.2 13.0L237.3 40.5L247.1 53.5L290.1 53.5L288.4 59.9L311.4 59.9L314.6 47.5L304.8 34.5L261.8 34.5L265.7 19.0L309.9 19.0ZM395.2 53.5L451.5 53.5L468.0 34.5L400.0 34.5ZM237.0 69.0L220.5 88.0L286.5 88.0L302.7 75.0L305.8 62.5L282.8 62.5L281.2 69.0ZM449.9 88.0L466.4 69.0L386.4 69.0L381.6 88.0Z"/><path class="v" fill-rule="evenodd" d="M326.7 37.6L321.1 60.0L372.6 60.0L384.6 50.3L390.2 28.0L338.8 28.0ZM342.9 37.2L344.9 35.4L351.9 35.4L353.0 37.2L349.5 50.7L347.5 52.5L340.4 52.5L339.3 50.7ZM361.9 37.2L363.9 35.4L370.9 35.4L372.0 37.2L368.5 50.7L366.5 52.5L359.4 52.5L358.3 50.7Z"/></svg></h1></header>
-<div id="top"><button type="button" id="sound" aria-pressed="true" aria-haspopup="dialog" aria-expanded="false" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button type="button" id="close" aria-pressed="false">Close-up</button><button type="button" id="back" aria-pressed="false" aria-label="Back view">Back</button></div>
+<div id="top"><button type="button" id="sound" aria-pressed="true" aria-haspopup="dialog" aria-expanded="false" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button type="button" id="close" aria-pressed="false">Close-up</button><button type="button" id="side" aria-haspopup="dialog" aria-expanded="false">View<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></div>
 <button id="shot" type="button" aria-label="Dismiss photo"><img alt="Photo from the hangar"><span>Shot by LENS-E</span></button>
 <div id="rack" role="toolbar" aria-orientation="vertical" aria-label="Things to wear and hold">
   <button type="button" data-n="headphones" aria-pressed="false" aria-label="Headphones" title="Headphones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14.5V12a8 8 0 0 1 16 0v2.5"/><rect x="2.8" y="13.4" width="4.2" height="6.8" rx="1.7"/><rect x="17" y="13.4" width="4.2" height="6.8" rx="1.7"/></svg></button>
@@ -140,9 +147,10 @@ form button{height:46px;padding:0 20px;border:0;border-radius:12px;background:va
   <p id="status" aria-live="polite">Powering up</p>
 </div>
 <button type="button" id="show" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>Controls</button>
+<div id="bub" aria-hidden="true"><span></span></div>
 <dialog id="sheet" aria-label="Preview"><div id="view"></div><p id="note" aria-live="polite"></p><div class="row"><button type="button" id="done">Close</button><button type="button" id="keep">Save</button></div></dialog>
 <div id="flash"></div>
 <div id="load"><i id="cover"></i><div class="mid"><svg class="logo" viewBox="-8.2 -1.0 589.9 119.0" aria-hidden="true"><path d="M137.4 0.0L83.4 0.0L82.4 0.0L72.4 0.0L56.2 13.0L44.4 59.9L68.4 59.9L70.1 53.5L100.3 53.5L116.8 34.5L74.8 34.5L78.7 19.0L120.9 19.0ZM172.4 0.0L149.4 0.0L134.4 59.9L157.4 59.9L163.7 34.9L174.0 59.9L220.4 59.9L235.4 0.0L212.4 0.0L199.2 53.1L177.4 0.0ZM-2.2 97.0L-2.4 98.0L-7.2 117.0L107.0 117.0L378.5 98.0L20.5 98.0L20.7 97.0L44.9 0.0L34.9 0.0L18.7 13.0ZM55.5 88.0L56.5 88.0L98.7 88.0L115.2 69.0L61.2 69.0L62.8 62.5L38.8 62.5L32.5 88.0ZM128.8 62.5L122.5 88.0L145.5 88.0L151.8 62.5ZM185.5 88.0L208.5 88.0L214.8 62.5L170.0 62.5L180.5 88.0ZM403.8 19.0L467.8 19.0L580.6 0.0L421.6 0.0L405.3 13.0ZM326.4 0.0L260.4 0.0L244.2 13.0L237.3 40.5L247.1 53.5L290.1 53.5L288.4 59.9L311.4 59.9L314.6 47.5L304.8 34.5L261.8 34.5L265.7 19.0L309.9 19.0ZM395.2 53.5L451.5 53.5L468.0 34.5L400.0 34.5ZM237.0 69.0L220.5 88.0L286.5 88.0L302.7 75.0L305.8 62.5L282.8 62.5L281.2 69.0ZM449.9 88.0L466.4 69.0L386.4 69.0L381.6 88.0Z"/><path class="v" fill-rule="evenodd" d="M326.7 37.6L321.1 60.0L372.6 60.0L384.6 50.3L390.2 28.0L338.8 28.0ZM342.9 37.2L344.9 35.4L351.9 35.4L353.0 37.2L349.5 50.7L347.5 52.5L340.4 52.5L339.3 50.7ZM361.9 37.2L363.9 35.4L370.9 35.4L372.0 37.2L368.5 50.7L366.5 52.5L359.4 52.5L358.3 50.7Z"/></svg><p id="loadmsg">Loading LENS-E</p></div></div>
-<script type="module" src="./intro-P43UJ42Y.js"></script>
+<script type="module" src="./intro-WUHNJDFG.js"></script>
 </body>
 </html>
