@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>ia.lensa HQ</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://anepazmie.github.io/ia.lensa-DB/lib/ 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' 'sha256-HpHcNDpNPh7X8LeQw2ljgHXde2x/5lrmO5vKM7kqLHA=' 'sha256-nxW8W32K6rvsqy24IEAmLEhO+iJbSqKfy8lml6QSpKk=' 'sha256-jmYv6XHO5F3kZaI9AviZC73ly3FRSTHqfw4Ht/mqHN8=' 'sha256-ly15oPYFsqY4LEirI9C2RK7fk5MVSbYN2n9ZtEubKc0=' 'sha256-4YZpmmVOY5axRzA6XL4RrXQ9JRieQ2/cEpEP8hPsEuw=' 'sha256-xHaydhi3/fnhAzWStszLMBfh5aoV3Y5fsC9X8D7rIzo=' 'sha256-N/GkEJ0v91fkgeByy8QbkE1lOlVBM+Vt7dZAQNUS0qI=' 'sha256-M8pY9Y3g0UPIp/Q4kUiw47LicZ6q6+8CzZb5shi+DrQ=' 'sha256-VL8Anrcrx4kTbLaqLtBxVO3kBGZ8Uz49mGpWZ42Djqg=' 'sha256-JJvk/HkXcee90XvxKx8NAJeiar0aVV0jGKgtFXN3ALI=' 'sha256-ZOtP1Cx8yMr0l6zMsMN7kn9SuuddV3qIzwJjGJ/8w04=' 'sha256-6Pf5srzzu6PsPwD3eozZvyUw9bh/Jtd+A2nY+jeREUI=' 'sha256-MSRobkiHZtIdpnwa7kn+lkWgPhQGxA6LpV8bnm5IReA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; media-src data: blob:; frame-src 'self' blob:"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>ia.lensa HQ</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a0610">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -16,6 +16,7 @@
 <script>
 /* Public gate: the app itself is app.enc (AES-GCM). Its key is handed out by the private backend only after the access token is accepted. */
 (function(){
+  if(self!==top){document.body.textContent='';return}   // jangan benarkan page ni dibungkus dalam laman lain (clickjacking)
   const HQ=true,API=null,LS=HQ?'hq_api':'ca_admin_token',KS=LS+'_k',$=i=>document.getElementById(i);
   const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
   const un64=s=>atob(s.replace(/-/g,'+').replace(/_/g,'/')),okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec$/.test(u);
@@ -97,9 +98,10 @@ function iaIntro(P,wait){
   const go=v=>{$('g').className=v&&quiet?'q':'';if(v){if(!I)I=quiet?{app(w){w()},stop(){}}:iaIntro('',true)}else if(I){I.stop();I=null}};
   function show(html){
     // fon tak lagi menahan paparan: tiada kelip kosong antara animasi dan app
-    html=html.replace(/<link rel="stylesheet" href="(https:\/\/fonts[^"]+)">/g,'<link rel="stylesheet" href="$1" media="print" onload="this.media=\'all\'">');
+    html=html.replace(/<link rel="stylesheet" href="(https:\/\/fonts[^"]+)">/g,'<link rel="stylesheet" href="$1" media="print" data-fon>');
     const J=I;I=null;
-    J.app(()=>{document.open();document.write(html);document.close()},{heavy:HQ,state:()=>{
+    J.app(()=>{document.open();document.write(html);document.close();
+      document.querySelectorAll('link[data-fon]').forEach(l=>{const f=()=>{l.media='all'};l.sheet?f():l.onload=f})},{heavy:HQ,state:()=>{
       const l=document.getElementById('hq-lock')||document.querySelector('#adm-t,#adm-r');if(l)return 2;
       const o=document.getElementById('adm-ov');return o&&o.style.display!=='none'?0:1}})}
   if(/[?&]logout=1/.test(location.search)){out();history.replaceState(null,'',location.pathname)}
