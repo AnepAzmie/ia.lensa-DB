@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://anepazmie.github.io/ia.lensa-DB/lib/ 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' 'sha256-HpHcNDpNPh7X8LeQw2ljgHXde2x/5lrmO5vKM7kqLHA=' 'sha256-nxW8W32K6rvsqy24IEAmLEhO+iJbSqKfy8lml6QSpKk=' 'sha256-jmYv6XHO5F3kZaI9AviZC73ly3FRSTHqfw4Ht/mqHN8=' 'sha256-ly15oPYFsqY4LEirI9C2RK7fk5MVSbYN2n9ZtEubKc0=' 'sha256-4YZpmmVOY5axRzA6XL4RrXQ9JRieQ2/cEpEP8hPsEuw=' 'sha256-xHaydhi3/fnhAzWStszLMBfh5aoV3Y5fsC9X8D7rIzo=' 'sha256-N/GkEJ0v91fkgeByy8QbkE1lOlVBM+Vt7dZAQNUS0qI=' 'sha256-M8pY9Y3g0UPIp/Q4kUiw47LicZ6q6+8CzZb5shi+DrQ=' 'sha256-VL8Anrcrx4kTbLaqLtBxVO3kBGZ8Uz49mGpWZ42Djqg=' 'sha256-JJvk/HkXcee90XvxKx8NAJeiar0aVV0jGKgtFXN3ALI=' 'sha256-ZOtP1Cx8yMr0l6zMsMN7kn9SuuddV3qIzwJjGJ/8w04=' 'sha256-6Pf5srzzu6PsPwD3eozZvyUw9bh/Jtd+A2nY+jeREUI=' 'sha256-MSRobkiHZtIdpnwa7kn+lkWgPhQGxA6LpV8bnm5IReA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; media-src data: blob:; frame-src 'self' blob:"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>ia.lensa HQ</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://anepazmie.github.io/ia.lensa-DB/lib/ 'sha256-Ml/EwIXW5nuwqPDIbi91qkBSTb81YkzZK1PUHCCSlz0=' 'sha256-thw5hYlRcfqlffpnEtlvkgEqWd4ZE0SQhsRgwSvaksc=' 'sha256-TsK6rcOeftnKTLT6uAWKVEbg63hoZqQqLomN8Ym25i0=' 'sha256-6JSr/inQ0rVPcrZhDiGmwwtBEWYc5yUT/9kjtS26bQM=' 'sha256-Sj8T84H/kV2y4eC42BZ4Xw+8gkey2pnOG76ne0rQv2I=' 'sha256-SbDryLFNRCUltxf3xVHzGjbFJWXlcArf8mS2ogjMiSk=' 'sha256-xHaydhi3/fnhAzWStszLMBfh5aoV3Y5fsC9X8D7rIzo=' 'sha256-N/GkEJ0v91fkgeByy8QbkE1lOlVBM+Vt7dZAQNUS0qI=' 'sha256-M8pY9Y3g0UPIp/Q4kUiw47LicZ6q6+8CzZb5shi+DrQ=' 'sha256-VL8Anrcrx4kTbLaqLtBxVO3kBGZ8Uz49mGpWZ42Djqg=' 'sha256-vmDiYzs3Esi9GMRbNOgZTBM/d6QSxJ2At1jELw0Jcj4=' 'sha256-ZOtP1Cx8yMr0l6zMsMN7kn9SuuddV3qIzwJjGJ/8w04=' 'sha256-6Pf5srzzu6PsPwD3eozZvyUw9bh/Jtd+A2nY+jeREUI=' 'sha256-MSRobkiHZtIdpnwa7kn+lkWgPhQGxA6LpV8bnm5IReA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; media-src data: blob:; frame-src 'self' blob:"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>ia.lensa HQ</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a0610">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -37,7 +37,7 @@ function iaIntro(P,wait){
   const T1=1.62,DU=1,HOLD=T1-.12;
   let done=false,fin=false,got=false,live=!wait,pend=null,heavy=false,state=()=>1,wrap=null,hl=null,el=null,draw=()=>{},size=null,T=0,W=0,am=1,bt=0,spd=1,last=0,gen=0,n=0,slow=0,X,Y,LW,LH;
   // body juga dikunci: tanpa ini ia keluarkan scrollbar sendiri semasa page meluncur dan page beranjak di PC
-  const lock=v=>{D().style.overflow=v;if(document.body)document.body.style.overflow=v};
+  const lock=v=>{D().style.overflow=v;if(document.body&&(v||!document.querySelector('.cat:not([hidden])')))document.body.style.overflow=v};   // katalog terbuka: biar page di belakang terkunci
   const skip=()=>{if(T<T1)spd=3};                                     // ketik = langkau cepat
   const show=()=>{const w=pend;pend=null;live=true;if(w)w()};
   const end=()=>{if(done)return;done=true;if(wrap)wrap.style.transform='';if(hl)hl.style.visibility='';lock('');D().style.paddingRight='';host.remove();removeEventListener('pointerdown',skip);if(pend)show()};
@@ -125,6 +125,7 @@ function iaIntro(P,wait){
     const ck=await crypto.subtle.importKey('raw',Uint8Array.from(un64(k),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt']);
     return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},ck,buf.slice(12)))}
   function ask(note){mode='ask';go(false);$('m').textContent=note;$('u').hidden=!HQ;$('t').hidden=$('b').hidden=false;$('b').textContent='Connect';if(HQ&&c&&c.url)$('u').value=c.url}
+  let taip=false;
   function retry(note){mode='retry';go(false);$('m').textContent=note;$('u').hidden=$('t').hidden=true;$('b').hidden=false;$('b').textContent='Retry'}
   async function boot(){
     if(!c||!c.token){out();return ask(HQ?'Connect to your HQ':'Enter your access token')}
@@ -137,12 +138,12 @@ function iaIntro(P,wait){
       show(html);
     }catch(e){
       if(e.code==='forbidden'){out();return ask(MSG.forbidden)}
-      if(e.code==='bad_response')return ask(MSG.bad_response);
+      if(e.code==='bad_response')return HQ&&taip?ask(MSG.bad_response):retry('Google is having a problem. Try again in a minute.');   // token tak salah: jangan minta semula
       retry(MSG[e.code]||'Could not open the app.')}}
   document.querySelector('form').onsubmit=ev=>{ev.preventDefault();
     if(mode==='ask'){const url=HQ?$('u').value.trim():API,token=$('t').value.trim();
       if(HQ&&!okUrl(url)){$('m').textContent='Paste the full web app URL that ends in /exec.';return}
-      if(!token)return;c={url,token};put(KS,null)}
+      if(!token)return;c={url,token};taip=true;put(KS,null)}
     boot()};
   boot();
 })();
